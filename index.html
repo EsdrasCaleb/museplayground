@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>SINAL MORTO</title>
+<title>SPACE JANITOR</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:#050203;color:#e8d8d8;
@@ -46,7 +46,7 @@ canvas{display:block}
 @media(pointer:coarse){#joy,#interactBtn{display:block}#bars{bottom:auto;top:64px;left:12px}
  #ship{bottom:30vh;font-size:14px}#minimap{width:104px;height:76px}}
 #overlay{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;
- justify-content:center;text-align:center;background:radial-gradient(ellipse at center,#1a0508,#030102 75%);padding:24px}
+ justify-content:center;text-align:center;background:radial-gradient(ellipse at center,#2a1418,#0a0507 75%);padding:24px}
 #overlayTitle{font-size:clamp(38px,9vw,76px);letter-spacing:.35em;color:#e33;text-shadow:0 0 26px #900;margin:0}
 #overlayText{max-width:620px;line-height:1.65;color:#d8c8c8}
 #startBtn{margin-top:22px;padding:14px 42px;background:#40060a;color:#ffd34d;border:1px solid #a33;
@@ -73,13 +73,14 @@ canvas{display:block}
 </div>
 <div id="fade"></div>
 <div id="overlay">
- <h1 id="overlayTitle">SINAL MORTO</h1>
- <p id="overlayText">Você acorda num canto qualquer da <b>Argos-9</b>.<br>
- A nave sabe seu nome. Ela tem tarefas para você.<br>
- Nem todas fazem sentido. Algo anda pelos corredores procurando você.</p>
+ <h1 id="overlayTitle">SPACE JANITOR</h1>
+ <p id="overlayText">Você é <b>Elias</b>, zelador da nave geracional <b>Argos-9</b>.<br>
+ Como os outros zeladores, você acorda, cumpre suas tarefas por um tempo e volta a dormir.<br>
+ A nave, <b>ARGOS</b>, já marcou seu turno no mapa. Nem toda tarefa faz sentido.<br>
+ E algo anda pelos corredores procurando você.</p>
  <button id="startBtn" disabled>CARREGANDO…</button>
- <div class="controls">Desktop: WASD + mouse · E interagir/resistir · Shift correr · M som · ESC soltar mouse<br>
- Mobile: joystick + arrastar para olhar + botão INTERAGIR/RESISTIR<br>
+ <div class="controls">Desktop: W/S andar · A/D mover lateralmente · mouse olhar · E interagir/resistir · Shift correr · M som · ESC soltar mouse<br>
+ Mobile/gamepad: joystick ↑↓ andar, ←→ virar + arrastar para olhar + botão INTERAGIR/RESISTIR<br>
  <span style="color:#665">Modelos: Kenney Space Station Kit (CC0)</span></div>
 </div>
 <script src="game.js"></script>

@@ -14,8 +14,13 @@
   #objective{max-width:min(620px,72vw);font-size:13px;line-height:1.35}
   #objective b{color:#ff6b5e;letter-spacing:.08em}
   #stats{text-align:right;font-size:12px;line-height:1.45;white-space:nowrap}
-  #integrityWrap{width:150px;height:7px;background:#2a1114;border:1px solid #74313a;margin-top:4px}
+  #integrityWrap,#staminaWrap,#struggleWrap{width:170px;height:10px;background:#2a1114;border:1px solid #74313a;margin-top:4px;position:relative}
   #integrity{height:100%;width:100%;background:linear-gradient(90deg,#ff3b30,#ffb199);transition:width .15s}
+  #staminaWrap{height:6px;background:#102027;border-color:#315d6b}#stamina{height:100%;width:100%;background:#57d7ff;transition:width .12s}
+  #struggleWrap{display:none;height:12px;background:#1c0505;border-color:#ff5148}#struggle{height:100%;width:0;background:repeating-linear-gradient(45deg,#ff5148 0 8px,#ffd166 8px 16px)}
+  .barLabel{font-size:10px;letter-spacing:.12em;color:#ffb0a8;text-align:left;margin-top:5px}
+  body.lowHealth #integrityWrap{box-shadow:0 0 14px rgba(255,40,35,.85);animation:pulseBar .7s infinite alternate}
+  @keyframes pulseBar{from{filter:brightness(.75)}to{filter:brightness(1.45)}}
   #cross{left:50%;top:50%;transform:translate(-50%,-50%);font-size:18px;color:rgba(255,255,255,.78)}
   #prompt{left:50%;bottom:19%;transform:translateX(-50%);font-size:15px;background:rgba(0,0,0,.62);border:1px solid rgba(255,255,255,.35);padding:8px 12px;display:none;text-align:center}
   #toast{left:50%;top:17%;transform:translateX(-50%);font-size:14px;color:#ffd7d2;background:rgba(45,0,0,.55);padding:8px 12px;display:none;text-align:center;max-width:88vw}
@@ -43,6 +48,7 @@
   #joy{position:absolute;left:22px;bottom:calc(28px + env(safe-area-inset-bottom));width:118px;height:118px;border:1px solid rgba(255,255,255,.35);border-radius:50%;background:rgba(255,255,255,.05);pointer-events:auto;touch-action:none}
   #stick{position:absolute;left:39px;top:39px;width:40px;height:40px;border-radius:50%;background:rgba(255,90,80,.55);border:1px solid rgba(255,255,255,.6)}
   #interactBtn{position:absolute;right:24px;bottom:calc(42px + env(safe-area-inset-bottom));width:92px;height:92px;border-radius:50%;pointer-events:auto;background:rgba(90,10,12,.72);font-size:13px}
+  #interactBtn.resist{background:rgba(180,0,0,.9);border-color:#ffd166;box-shadow:0 0 24px rgba(255,40,35,.8);animation:pulseBar .28s infinite alternate}
   #muteBtn{position:fixed;z-index:12;right:12px;top:calc(92px + env(safe-area-inset-top));padding:7px 9px;font-size:12px;background:rgba(0,0,0,.55)}
   @media(max-width:640px){#objective{font-size:11px;max-width:62vw}#stats{font-size:11px}#integrityWrap{width:104px}#room{display:none}}
 </style>
@@ -51,7 +57,7 @@
 <canvas id="game"></canvas>
 <div id="top" class="hud">
   <div id="objective" class="panel"><b>OBJETIVO</b><br><span id="objectiveText">Explore a nave. Encontre registros do incidente.</span></div>
-  <div id="stats" class="panel"><div id="crew">—</div><div id="clues">Registros 0/8 · Mortes 0</div><div id="integrityWrap"><div id="integrity"></div></div></div>
+  <div id="stats" class="panel"><div id="crew">—</div><div id="clues">Registros 0/8 · Mortes 0</div><div class="barLabel">INTEGRIDADE <span id="integrityText">100</span></div><div id="integrityWrap"><div id="integrity"></div></div><div class="barLabel">FÔLEGO</div><div id="staminaWrap"><div id="stamina"></div></div><div class="barLabel" id="struggleLabel" style="display:none">RESISTA!</div><div id="struggleWrap"><div id="struggle"></div></div></div>
 </div>
 <div id="cross" class="hud">+</div>
 <div id="prompt" class="hud"></div>
@@ -70,7 +76,7 @@
     <h1>SINAL <span>MORTO</span></h1>
     <p>Você acorda a bordo da nave de pesquisa <b>Argos-9</b>. A tripulação desapareceu. O motor experimental ainda transmite um sinal que imita vozes humanas.</p>
     <p>Explore salas e corredores gerados proceduralmente, recupere <b>8 registros</b> e volte à ponte para purgar o núcleo. Se a Presença o matar, você acordará como outro tripulante — mas a nave, os corpos e os registros encontrados permanecerão.</p>
-    <p class="small">Desktop: WASD/setas · mouse · E interagir · Shift correr · M som · ESC solta o mouse.<br>Mobile: joystick esquerdo · arraste para olhar · botão INTERAGIR.<br>Use fones de ouvido. Não olhe para a Presença por muito tempo.</p>
+    <p class="small">Desktop: WASD/setas · mouse · E interagir · Shift correr · M som · ESC solta o mouse.<br>Mobile: joystick esquerdo · arraste para olhar · botão INTERAGIR.<br>Use fones de ouvido. Se a Presença agarrar você, aperte E repetidamente — ou RESISTIR no celular — e fuja quebrando a linha de visão.</p>
     <div class="row"><button id="startBtn">ACORDAR NA ARGOS-9</button></div>
     <p class="small" id="seedLine"></p>
   </div>
@@ -122,8 +128,9 @@ const crew=[
  {name:'Sofia Almeida',role:'Oficial de ciências'},{name:'Jonas Krell',role:'Piloto'},
  {name:'Ana Ribeiro',role:'Técnica de comunicações'},{name:'Tomás Iversen',role:'Capitão'}
 ];
-const player={x:2.5,y:2.5,angle:0,integrity:100,lastHurt:-99,stepPhase:0,moving:false};
-const entity={active:false,x:0,y:0,until:0,seen:0};
+const player={x:2.5,y:2.5,angle:0,integrity:100,stamina:100,lastHurt:-99,stepPhase:0,moving:false,invulnUntil:0};
+const entity={active:false,x:0,y:0,until:0,seen:0,mode:'stalk',speed:1.15,lastKnownX:0,lastKnownY:0,lostTimer:0,grabbed:false,resist:0,cooldownUntil:0,glimpse:0};
+let danger=0,scoreTimer=0;
 const keys={};
 const joy={active:false,id:null,x:0,y:0};
 let lookTouch={id:null,x:0,y:0};
@@ -261,7 +268,7 @@ function placeInitialBodies(){
 }
 function setPlayerSpawn(room){
   const p=freeSpotInRoom(room,1.7);
-  player.x=p.x;player.y=p.y;player.angle=rand(TAU);player.integrity=100;
+  player.x=p.x;player.y=p.y;player.angle=rand(TAU);player.integrity=100;player.stamina=100;player.invulnUntil=0;entity.grabbed=false;entity.resist=0;danger=0;
   currentRoom=room.name;
 }
 function roomAt(x,y){
@@ -314,7 +321,7 @@ const sprites={
 };
 
 // ---------- Synthesized audio ----------
-let AC=null,master=null,muted=false,ambientNodes=[];
+let AC=null,master=null,muted=false,ambientNodes=[],score=null;
 function initAudio(){
   if(AC){AC.resume();return}
   const AudioCtx=window.AudioContext||window.webkitAudioContext;if(!AudioCtx)return;
@@ -328,6 +335,35 @@ function initAudio(){
   noise.connect(nf).connect(ng).connect(master);noise.start();
   const lfo=AC.createOscillator(),lg=AC.createGain();lfo.frequency.value=.07;lg.gain.value=.006;lfo.connect(lg).connect(ng.gain);lfo.start();
   ambientNodes=[hum,hum2,noise,lfo];
+  // Dynamic Alien-like score: detuned drones + string cluster + breath noise.
+  const droneGain=AC.createGain();droneGain.gain.value=.018;droneGain.connect(master);
+  const drones=[55,55.7,82.4].map(f=>{const o=AC.createOscillator();o.type='sawtooth';o.frequency.value=f;const fl=AC.createBiquadFilter();fl.type='lowpass';fl.frequency.value=240;o.connect(fl).connect(droneGain);o.start();return o});
+  const stringGain=AC.createGain();stringGain.gain.value=0;
+  const stringFilter=AC.createBiquadFilter();stringFilter.type='bandpass';stringFilter.frequency.value=880;stringFilter.Q.value=7;
+  stringGain.connect(stringFilter).connect(master);
+  const strings=[440,466.16,493.88,587.33].map(f=>{const o=AC.createOscillator();o.type='sawtooth';o.frequency.value=f;o.detune.value=rand(-18,18);o.connect(stringGain);o.start();return o});
+  const breathGain=AC.createGain();breathGain.gain.value=0;
+  const breath=noiseSource(),bf=AC.createBiquadFilter();bf.type='bandpass';bf.frequency.value=620;bf.Q.value=2.4;
+  breath.connect(bf).connect(breathGain).connect(master);breath.start();
+  const pulseGain=AC.createGain();pulseGain.gain.value=0;pulseGain.connect(master);
+  const pulse=AC.createOscillator();pulse.type='sine';pulse.frequency.value=38;pulse.connect(pulseGain);pulse.start();
+  score={droneGain,drones,stringGain,stringFilter,strings,breathGain,bf,pulseGain,pulse};
+}
+function updateScore(dt){
+  if(!AC||!score)return;
+  const low=clamp(1-player.integrity/100,0,1);
+  const dread=clamp(danger*.78+low*.55+(entity.grabbed?.45:0),0,1);
+  const t=AC.currentTime, k=1-Math.exp(-dt*2.2);
+  const set=(param,value)=>param.setTargetAtTime(value,t,.18);
+  set(score.droneGain.gain,.016+dread*.075);
+  set(score.stringGain.gain,Math.pow(dread,1.7)*.045);
+  set(score.stringFilter.frequency,620+dread*1450+Math.sin(timePlayed*1.7)*90*dread);
+  set(score.breathGain.gain,dread*.055);
+  set(score.bf.frequency,480+dread*900);
+  const beat=Math.pow(Math.max(0,Math.sin(timePlayed*(2.1+dread*3.4))),8);
+  set(score.pulseGain.gain,beat*(.015+dread*.16));
+  score.drones.forEach((o,i)=>{o.frequency.setTargetAtTime([55,55.7,82.4][i]*(1+dread*.035*Math.sin(timePlayed*.6+i)),t,.25)});
+  score.strings.forEach((o,i)=>{o.detune.setTargetAtTime(Math.sin(timePlayed*(1.1+i*.37)+i)* (8+dread*42),t,.2)});
 }
 function noiseSource(){
   const len=AC.sampleRate*2,buf=AC.createBuffer(1,len,AC.sampleRate),d=buf.getChannelData(0);
@@ -358,6 +394,9 @@ const sfx={
   heart(){tone(52,.16,'sine',.24,38);tone(48,.13,'sine',.17,36,.19)},
   spark(){for(let i=0;i<6;i++)noiseBurst(.035,rand(2500,6000),.08,'highpass',i*.045)},
   death(){tone(220,1.5,'sawtooth',.16,28);noiseBurst(1.2,500,.18,'lowpass');sfx.whisper()},
+  grab(){tone(96,.7,'sawtooth',.2,42);noiseBurst(.55,700,.2,'bandpass');sfx.whisper()},
+  resist(){noiseBurst(.12,rand(500,1100),.14,'bandpass');tone(rand(120,190),.12,'triangle',.08,70)},
+  escape(){tone(180,.5,'sawtooth',.14,620);noiseBurst(.45,1600,.16,'highpass')},
   ending(){[220,330,440,660].forEach((f,i)=>tone(f,1.2,'sine',.09,null,i*.22))}
 };
 function toggleMute(){
@@ -375,7 +414,7 @@ addEventListener('keydown',e=>{
   keys[e.code]=true;
   if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code))e.preventDefault();
   if((e.code==='KeyE'||e.code==='Enter')&&reading)closeReader();
-  else if(e.code==='KeyE'&&started)interact();
+  else if(e.code==='KeyE'&&started){if(entity.grabbed||entityNear())resist();else interact()}
   if(e.code==='KeyM')toggleMute();
 });
 addEventListener('keyup',e=>keys[e.code]=false);
@@ -412,7 +451,7 @@ canvas.addEventListener('pointermove',e=>{
 });
 function endLook(e){if(e.pointerId===lookTouch.id)lookTouch.id=null}
 canvas.addEventListener('pointerup',endLook);canvas.addEventListener('pointercancel',endLook);
-$('interactBtn').addEventListener('click',()=>{if(started&&!reading)interact()});
+$('interactBtn').addEventListener('pointerdown',e=>{e.preventDefault();if(started&&!reading){if(entity.grabbed||entityNear())resist();else interact()}});
 $('muteBtn').addEventListener('click',toggleMute);
 
 // ---------- Game flow ----------
@@ -422,13 +461,21 @@ function updateHUD(){
   $('crew').textContent=c.name+' · '+c.role;
   $('clues').textContent=`Registros ${cluesFound}/8 · Mortes ${deaths}`;
   $('integrity').style.width=clamp(player.integrity,0,100)+'%';
+  $('integrityText').textContent=Math.ceil(clamp(player.integrity,0,100));
+  $('stamina').style.width=clamp(player.stamina,0,100)+'%';
+  document.body.classList.toggle('lowHealth',player.integrity<38);
+  const struggling=entity.grabbed||entityNear();
+  $('struggleWrap').style.display=struggling?'block':'none';
+  $('struggleLabel').style.display=struggling?'block':'none';
+  $('struggle').style.width=clamp(entity.resist*100,0,100)+'%';
+  const btn=$('interactBtn');btn.textContent=struggling?'RESISTIR':'INTERAGIR';btn.classList.toggle('resist',struggling);
   $('objectiveText').textContent=cluesFound<6?'Explore a nave. Recupere pelo menos 6 registros do incidente.':
     cluesFound<8?'Você já pode purgar o núcleo na ponte — ou recuperar os registros restantes.':'Todos os registros recuperados. Volte à ponte e purgue o núcleo.';
 }
 function startGame(newSeed=false){
   if(newSeed)seed=(Date.now()%1000000000)|0;
   cluesFound=0;deaths=0;crewIndex=0;timePlayed=0;ended=false;dead=false;reading=false;
-  entity.active=false;entityTimer=rand(38,65);eventTimer=rand(14,26);
+  entity.active=false;entity.grabbed=false;entity.resist=0;danger=0;entityTimer=rand(30,52);eventTimer=rand(14,26);
   generateShip();initAudio();
   started=true;paused=false;
   $('start').style.display='none';$('ending').style.display='none';$('pause').style.display='none';
@@ -478,8 +525,20 @@ function findNearest(){
   }
   return best;
 }
+function entityNear(){return entity.active&&Math.hypot(entity.x-player.x,entity.y-player.y)<1.65}
+function resist(){
+  if(paused||ended||dead||!entity.active)return;
+  const d=Math.hypot(entity.x-player.x,entity.y-player.y);
+  if(!entity.grabbed&&d>1.65)return;
+  const power=player.stamina>8?1:.45;
+  entity.resist+=.19*power;player.stamina=Math.max(0,player.stamina-9);glitch=Math.max(glitch,.35);sfx.resist();
+  if(entity.resist>=1){
+    entity.grabbed=false;entity.resist=0;entity.mode='cooldown';entity.cooldownUntil=timePlayed+rand(7,11);entity.active=false;entityTimer=rand(18,30);player.invulnUntil=timePlayed+2.2;danger*=.25;sfx.escape();toast('Você se soltou. CORRA. Quebre a linha de visão.',3);
+  }
+  updateHUD();
+}
 function interact(){
-  if(paused||ended||dead)return;
+  if(paused||ended||dead||entity.grabbed)return;
   const n=findNearest();if(!n)return;
   if(n.kind==='door'){
     const target=n.door.target>0.5?0:1;
@@ -516,7 +575,7 @@ function die(cause){
     crewIndex++;
     const options=rooms.filter(r=>Math.hypot(r.cx-player.x,r.cy-player.y)>9);
     setPlayerSpawn(pick(options.length?options:rooms));
-    entity.active=false;entityTimer=rand(34,58);dead=false;paused=false;
+    entity.active=false;entity.grabbed=false;entity.resist=0;danger=0;entityTimer=rand(28,48);dead=false;paused=false;
     $('death').style.display='none';
     const c=crew[crewIndex%crew.length];
     toast('Você acorda como '+c.name+', '+c.role+'. Os registros permanecem.',4.5);
@@ -548,12 +607,31 @@ function lineOfSight(x1,y1,x2,y2){
   }
   return true;
 }
+function entityCollides(x,y){
+  const r=.28;
+  for(let yy=Math.floor(y-r);yy<=Math.floor(y+r);yy++)for(let xx=Math.floor(x-r);xx<=Math.floor(x+r);xx++){
+    if(tileAt(xx,yy)===1)return true;
+    const d=doors.get(xx+','+yy);
+    if(d&&d.open<.72){d.target=1;if(Math.random()<.02)sfx.door()}
+  }
+  return false;
+}
+function moveEntityToward(tx,ty,speed,dt){
+  const dx=tx-entity.x,dy=ty-entity.y,d=Math.hypot(dx,dy);
+  if(d<.05)return;
+  const step=Math.min(d,speed*dt),mx=dx/d*step,my=dy/d*step;
+  if(!entityCollides(entity.x+mx,entity.y))entity.x+=mx;
+  if(!entityCollides(entity.x,entity.y+my))entity.y+=my;
+}
 function spawnEntity(){
-  for(let i=0;i<100;i++){
-    const a=rand(TAU),d=rand(6,10),x=player.x+Math.cos(a)*d,y=player.y+Math.sin(a)*d;
-    if(x<1||y<1||x>=MW-1||y>=MH-1||isWallTile(Math.floor(x),Math.floor(y)))continue;
-    entity.x=x;entity.y=y;entity.active=true;entity.until=timePlayed+rand(10,15);entity.seen=0;
-    sfx.whisper();toast('Algo chamou pelo seu nome.',2.5);return;
+  for(let i=0;i<160;i++){
+    const a=player.angle+rand(-1.15,1.15)+(rng()<.35?Math.PI:0),d=rand(6.5,10.5);
+    const x=player.x+Math.cos(a)*d,y=player.y+Math.sin(a)*d;
+    if(x<1||y<1||x>=MW-1||y>=MH-1||tileAt(Math.floor(x),Math.floor(y))===1)continue;
+    entity.x=x;entity.y=y;entity.active=true;entity.until=timePlayed+rand(24,36);entity.seen=0;
+    entity.mode='stalk';entity.grabbed=false;entity.resist=0;entity.lostTimer=0;entity.glimpse=0;
+    entity.lastKnownX=player.x;entity.lastKnownY=player.y;
+    sfx.whisper();toast('De relance, algo se moveu no fim do corredor.',2.6);return;
   }
   entityTimer=8;
 }
@@ -589,14 +667,16 @@ function update(dt){
   player.moving=mag>.08;
   if(player.moving){
     forward/=Math.max(1,mag);strafe/=Math.max(1,mag);
-    const run=keys.ShiftLeft||keys.ShiftRight;
-    const speed=(run?4.4:2.75)*dt;
+    const run=(keys.ShiftLeft||keys.ShiftRight||Math.hypot(joy.x,joy.y)>.92)&&player.stamina>1&&!entity.grabbed;
+    if(run)player.stamina=Math.max(0,player.stamina-dt*17);
+    const speed=(entity.grabbed?.55:(run?4.4:2.75))*(player.integrity<25?.82:1)*dt;
     const fx=Math.cos(player.angle),fy=Math.sin(player.angle);
     const rx=-fy,ry=fx;
     tryMove((fx*forward+rx*strafe)*speed,(fy*forward+ry*strafe)*speed);
     player.stepPhase+=dt*(run?11:8);
     if(player.stepPhase>Math.PI){player.stepPhase-=Math.PI;sfx.step(run)}
   }
+  if(!player.moving||!(keys.ShiftLeft||keys.ShiftRight))player.stamina=Math.min(100,player.stamina+dt*(entity.grabbed?3:11));
   const room=roomAt(player.x,player.y);
   currentRoom=room?room.name:'CORREDOR';
   $('room').textContent=currentRoom;
@@ -610,23 +690,55 @@ function update(dt){
   glitch=Math.max(0,glitch-dt*.55);
   flicker=blackout>0?.08:(rng()<.035?rand(.25,.65):rand(.88,1.05));
 
-  if(!entity.active){entityTimer-=dt;if(entityTimer<=0)spawnEntity()}
+  if(!entity.active){entityTimer-=dt;danger=Math.max(0,danger-dt*.12);if(entityTimer<=0)spawnEntity()}
   else{
     const dx=entity.x-player.x,dy=entity.y-player.y,d=Math.hypot(dx,dy);
     const dot=d?(dx*Math.cos(player.angle)+dy*Math.sin(player.angle))/d:1;
-    const visible=d<9&&dot>.48&&lineOfSight(player.x,player.y,entity.x,entity.y);
-    if(visible){
-      entity.seen+=dt;glitch=Math.max(glitch,.35);
-      player.integrity-=dt*(d<3?17:10);player.lastHurt=timePlayed;
-      heartTimer-=dt;if(heartTimer<=0){sfx.heart();heartTimer=.72}
-      if(d<1.05||player.integrity<=0){player.integrity=0;updateHUD();die('A Presença finalmente usou o seu rosto.');return}
-    }else entity.seen=Math.max(0,entity.seen-dt);
-    if(timePlayed>entity.until||d>15){entity.active=false;entityTimer=rand(34,62);toast('O silêncio voltou. Por enquanto.',2.2)}
+    const los=lineOfSight(player.x,player.y,entity.x,entity.y);
+    const visible=d<11&&dot>.35&&los;
+    if(los&&d<13){entity.lastKnownX=player.x;entity.lastKnownY=player.y;entity.lostTimer=0}
+    else entity.lostTimer+=dt;
+    if(visible&&entity.glimpse<1){entity.glimpse+=dt;if(entity.glimpse>.25&&entity.mode==='stalk')toast('Você viu. Alto demais. Magro demais.',2)}
+    // Stalk slowly at distance, hesitate in direct gaze, chase when close or after being seen.
+    if(!entity.grabbed){
+      if(d<4.2||entity.seen>1.4)entity.mode='chase';
+      else if(d>7)entity.mode='stalk';
+      const lookedAt=visible&&dot>.82&&d>2.2;
+      const speed=entity.mode==='chase'?2.55:(lookedAt?.28:1.18);
+      moveEntityToward(entity.lastKnownX,entity.lastKnownY,speed,dt);
+    }
+    const nd=Math.hypot(entity.x-player.x,entity.y-player.y);
+    const prox=clamp(1-nd/11,0,1);
+    const targetDanger=entity.grabbed?1:clamp(prox*prox*1.25+(visible?.28:0)+(entity.mode==='chase'?.18:0),0,1);
+    danger+=(targetDanger-danger)*Math.min(1,dt*3.2);
+    if(visible){entity.seen+=dt;glitch=Math.max(glitch,.3+danger*.45)}
+    else entity.seen=Math.max(0,entity.seen-dt*.7);
+    if(timePlayed>player.invulnUntil){
+      if(entity.grabbed){
+        player.integrity-=dt*13;player.lastHurt=timePlayed;entity.resist=Math.max(0,entity.resist-dt*.16);
+        glitch=Math.max(glitch,.75);
+      }else if(nd<1.05){
+        entity.grabbed=true;entity.resist=0;entity.mode='grabbed';sfx.grab();glitch=1;
+        toast(isTouch?'AGARRADO! Toque RESISTIR repetidamente!':'AGARRADO! Aperte E repetidamente!',3);
+      }else if(visible&&nd<5){
+        player.integrity-=dt*(nd<2.5?6.5:2.8);player.lastHurt=timePlayed;
+      }
+    }
+    heartTimer-=dt;
+    if(danger>.22&&heartTimer<=0){sfx.heart();heartTimer=clamp(1.05-danger*.55,.42,1.05)}
+    if(player.integrity<=0){player.integrity=0;updateHUD();die('A Presença finalmente usou o seu rosto.');return}
+    const escaped=!entity.grabbed&&((nd>13&&entity.lostTimer>2.5)||(entity.lostTimer>7&&nd>7));
+    if(escaped||timePlayed>entity.until){
+      entity.active=false;entity.grabbed=false;entity.resist=0;entityTimer=rand(24,44);
+      toast('Você despistou a Presença. Por enquanto.',2.6);
+    }
   }
-  if(timePlayed-player.lastHurt>5&&player.integrity>0)player.integrity=Math.min(100,player.integrity+dt*1.6);
+  updateScore(dt);
+  if(timePlayed-player.lastHurt>7&&danger<.18&&player.integrity>0)player.integrity=Math.min(100,player.integrity+dt*1.15);
   nearest=findNearest();
   const prompt=$('prompt');
-  if(nearest){
+  if(entity.grabbed||entityNear()){prompt.style.display='block';prompt.textContent=isTouch?'RESISTA! Toque repetidamente!':'RESISTA! Aperte E repetidamente!'}
+  else if(nearest){
     prompt.style.display='block';
     prompt.textContent=nearest.kind==='door'
       ?(isTouch?'Toque em INTERAGIR para a porta':'[E] '+(nearest.door.target?'Fechar porta':'Abrir porta'))
@@ -716,7 +828,7 @@ function renderSprites(dirX,dirY,planeX,planeY,colW,horizon){
   for(const p of props)list.push({x:p.x,y:p.y,type:p.type,scale:p.scale});
   for(const o of interactables)if(o.kind!=='final'&&!o.found)list.push({x:o.x,y:o.y,type:o.type,scale:.72,bob:true});
   for(const b of bodies)list.push({x:b.x,y:b.y,type:'body',scale:1.05});
-  if(entity.active)list.push({x:entity.x,y:entity.y,type:'shadow',scale:1.55});
+  if(entity.active)list.push({x:entity.x,y:entity.y,type:'shadow',scale:entity.grabbed?1.9:1.62});
   list.sort((a,b)=>dist2(b.x,b.y,player.x,player.y)-dist2(a.x,a.y,player.x,player.y));
   const invDet=1/(planeX*dirY-dirX*planeY);
   for(const s of list){
@@ -750,12 +862,12 @@ function renderSprites(dirX,dirY,planeX,planeY,colW,horizon){
   }
 }
 function renderAtmosphere(w,h){
-  const low=player.integrity<38?(38-player.integrity)/38:0;
+  const low=clamp((55-player.integrity)/55,0,1);
   const vig=ctx.createRadialGradient(w/2,h/2,Math.min(w,h)*.22,w/2,h/2,Math.max(w,h)*.72);
   vig.addColorStop(0,'rgba(0,0,0,0)');
-  vig.addColorStop(1,`rgba(0,0,0,${.72+low*.2})`);
+  vig.addColorStop(1,`rgba(0,0,0,${clamp(.62+low*.25+danger*.16,0,.94)})`);
   ctx.fillStyle=vig;ctx.fillRect(0,0,w,h);
-  if(low>0){ctx.fillStyle=`rgba(180,0,0,${low*.16*(0.7+0.3*Math.sin(performance.now()*.008))})`;ctx.fillRect(0,0,w,h)}
+  if(low>0||danger>.45){ctx.fillStyle=`rgba(180,0,0,${(low*.18+Math.max(0,danger-.45)*.12)*(0.7+0.3*Math.sin(performance.now()*(.006+danger*.008)))})`;ctx.fillRect(0,0,w,h)}
   if(blackout>0){ctx.fillStyle=`rgba(0,0,0,${clamp(blackout,0,.92)})`;ctx.fillRect(0,0,w,h)}
   if(glitch>.03){
     for(let i=0;i<12*glitch;i++){
@@ -799,7 +911,7 @@ generateShip();
 updateHUD();
 requestAnimationFrame(loop);
 // Small test hook (harmless in production).
-window.__SINAL_MORTO__={getState:()=>({seed,rooms:rooms.map(r=>r.name),doors:doors.size,clues:interactables.filter(o=>o.kind!=='final').length,player:{x:player.x,y:player.y},started}),startGame,interact,die};
+window.__SINAL_MORTO__={getState:()=>({seed,rooms:rooms.map(r=>r.name),doors:doors.size,clues:interactables.filter(o=>o.kind!=='final').length,player:{x:player.x,y:player.y,integrity:player.integrity,stamina:player.stamina},entity:{active:entity.active,mode:entity.mode,grabbed:entity.grabbed,resist:entity.resist,x:entity.x,y:entity.y},danger,started}),startGame,interact,die,resist,spawnEntity,update,entity,player};
 </script>
 </body>
 </html>

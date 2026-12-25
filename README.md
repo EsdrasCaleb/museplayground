@@ -1,59 +1,50 @@
-# SINAL MORTO
+# SINAL MORTO v2
 
-Protótipo jogável de horror sci-fi em primeira pessoa, procedural e em arquivo único.
+Horror sci-fi em primeira pessoa no navegador, reconstruído com **Three.js** e modelos do **Kenney Space Station Kit**.
 
-Você acorda a bordo da nave de pesquisa **Argos-9**. Explore ponte, enfermaria, alojamentos, engenharia, laboratório, armazém e corredores gerados proceduralmente; recupere registros; fuja da Presença — ou resista quando ela agarrar você — e purgue o núcleo na ponte.
+Você acorda num canto qualquer da nave **Argos-9**. A IA da nave saúda você pelo nome — “Elias” — como se vocês se conhecessem há anos, e passa missões com marcador no mapa. O problema: nem toda missão faz sentido. Às vezes é só consertar a cápsula; às vezes você chega lá e a cápsula está destruída, sumiu, já foi consertada por você ontem, ou está respirando. Aí você **reporta**, a nave muda a ordem — e alguma coisa aparece, ou a energia surta.
 
-Se morrer, você acorda como outro tripulante em outro local. A nave permanece a mesma: registros encontrados continuam encontrados e corpos — inclusive o seu — permanecem onde caíram.
+Enquanto isso, algo anda pelos corredores procurando você. Dá para ver de relance, fugir, quebrar a linha de visão e, se ele agarrar você, **resistir**.
 
-## Como jogar
+## Loop do jogo
 
-Abra `index.html` em um navegador moderno. Não há build nem dependências externas.
+1. A nave dá uma missão e marca o local no mapa/minimapa.
+2. Vá até lá seguindo o marcador.
+3. Se der para executar: **segure E** (ou o botão) por 3 segundos.
+4. Se for impossível: aperte **E** para reportar à nave.
+5. Depois de 7 tarefas (executadas ou reportadas), a nave pede a missão final na ponte.
+6. Se morrer, você acorda em outro canto aleatório. A nave lembra. Ele também.
+
+## Controles
 
 ### Desktop
 - **WASD / setas:** mover e virar
-- **Mouse:** olhar (clique para capturar o mouse)
-- **E:** interagir com portas, notas, computadores, áudios e console; aperte repetidamente para resistir quando agarrado
+- **Mouse:** olhar (clique para capturar)
+- **E:** segurar para executar tarefa; apertar para reportar; apertar repetidamente para resistir quando agarrado
 - **Shift:** correr (consome fôlego)
-- **M:** ligar/desligar som
-- **ESC:** liberar o mouse / pausar
+- **M:** som ligado/desligado · **ESC:** liberar o mouse
 
 ### Mobile
 - **Joystick virtual:** mover
-- **Arrastar na tela:** olhar
-- **INTERAGIR / RESISTIR:** usar porta/objeto próximo; toque repetidamente para se soltar da Presença
+- **Arrastar:** olhar
+- **INTERAGIR / RESISTIR:** segurar para executar, tocar para reportar, tocar repetidamente para se soltar
 
-## Presença, vida e resistência
+## Sistemas
 
-- A barra de **integridade** mostra sua vida; abaixo de 38 ela pulsa e a tela ganha vinheta vermelha e batimento mais rápido.
-- A barra de **fôlego** limita corrida e resistência. Sem fôlego, você ainda pode lutar, mas com menos força.
-- A Presença aparece de relance como uma silhueta alta, hesita sob olhar direto à distância, persegue quando chega perto e tenta agarrar você.
-- Agarrado, sua integridade cai rapidamente. Aperte **E** repetidamente no desktop ou **RESISTIR** no mobile para encher a barra de resistência e se soltar.
-- Depois de escapar, corra e quebre a linha de visão: distância e perda de contato fazem a Presença desistir por um tempo.
-- A trilha ambiente é dinâmica e sintetizada: drones graves desafinados, cordas dissonantes, respiração/ruído e pulso subgrave aumentam com proximidade, perseguição, agarramento e vida baixa.
+- Barra de **integridade** (vida) e de **fôlego**; vida baixa pulsa, avermelha a tela e acelera o coração. Longe do perigo, a integridade se recupera devagar até 60.
+- **Trilha dinâmica sintetizada** em clima *Alien*: drones graves desafinados, cordas dissonantes, respiração e pulso subgrave que sobem com proximidade, perseguição, agarramento e vida baixa.
+- **Presença visível**: aparece de relance, hesita sob olhar direto à distância, persegue pela última posição conhecida, abre caminho pelos corredores e agarra de perto.
+- Missões executáveis e impossíveis, diálogos da nave, surtos de energia e eventos aleatórios.
+- Nave procedural com ponte, enfermaria, alojamentos, engenharia, laboratório, armazém, observação e corredores.
 
-## Objetivo
+## Como rodar / publicar
 
-1. Recupere pelo menos **6 dos 8 registros**.
-2. Volte à **ponte de comando**.
-3. Use o **console de purga**.
-4. Recuperar os 8 registros muda o texto final.
+Abra `index.html` em um navegador moderno (ele carrega `game.js`, que já traz Three.js e os modelos embutidos em base64 — nenhum arquivo binário solto, tudo texto). Para o itch.io, suba `sinal-morto-itch.zip` como jogo HTML5.
 
-## Tecnologia
+## Créditos e licença dos assets
 
-- HTML/CSS/JavaScript vanilla, sem framework e sem assets externos.
-- Raycasting em Canvas 2D com texturas e sprites gerados proceduralmente no código.
-- Layout procedural com salas conectadas, corredores em L, portas duplas deslizantes e scanner de áreas descobertas.
-- Áudio 100% sintetizado com WebAudio: trilha dinâmica de drones/cordas dissonantes que escala com perigo e vida baixa, além de zumbido da nave, passos, portas, rádio, sussurros, impactos, faíscas e batimento.
-- Funciona offline depois de baixar o arquivo e é adequado para upload HTML5 no itch.io.
+- Modelos 3D: **Space Station Kit**, de [Kenney](https://kenney.nl/assets/space-station-kit) (também em https://kenney-assets.itch.io/space-station-kit), licença **CC0 1.0 Universal** — uso pessoal, educacional e comercial permitido, sem atribuição obrigatória. Crédito dado com prazer.
+- Engine: [Three.js](https://threejs.org) (MIT).
+- Áudio: sintetizado em tempo real via WebAudio, nenhum arquivo externo.
 
-## Publicação no itch.io
-
-Envie `sinal-morto-itch.zip`, que contém `index.html` na raiz. No itch.io, marque o projeto como **HTML** e habilite a opção de reproduzir no navegador.
-
-## Limitações do protótipo
-
-- Sprites são billboards geométricos, não modelos 3D.
-- A Presença usa comportamento simples de espreita/perseguição/agarramento, não uma IA inimiga complexa.
-- O scanner mostra apenas áreas já descobertas.
-- Não há salvamento entre sessões; cada nova nave gera outro layout.
+A v1 (raycaster em arquivo único) foi preservada fora desta pasta, em `../sinal-morto-v1-backup/`.

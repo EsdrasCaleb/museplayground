@@ -3702,10 +3702,27 @@ for(let n of Ir){
  n.frame=i("wall-door",n.wx,n.wz,n.rot,3,0);
  n.mesh=i("door-double-closed",n.wx,n.wz,n.rot,3,0);
  if(n.mesh){n.mesh.scale.set(3.15,3.25,3);n.mesh.visible=!0;
+  // leaf: solid dark teal, NO colormap (the wall stripe came from the texture),
+  // plus seam/window/light-strip/keypad details so it reads as a door, not wall
+  let SJleafMat=new wt({color:0x155e63,roughness:.55,metalness:.35,emissive:0x062a2e,emissiveIntensity:.5});
   n.mesh.traverse(SJo=>{SJo.frustumCulled=!1;
-   if(SJo.isMesh){SJo.material=SJo.material.clone();
-    SJo.material.color=new DA(11908533);SJo.material.emissiveIntensity=.16;
-    SJo.material.needsUpdate=!0}})}
+   if(SJo.isMesh)SJo.material=SJleafMat});
+  let SJseamMat=new wt({color:0x0a1114,roughness:.8,metalness:.2});
+  let SJwinMat=new wt({color:0x0d2b3a,roughness:.25,metalness:.1,emissive:0x3d7ea6,emissiveIntensity:.9});
+  let SJglowMat=new At({color:0xff8c2e});
+  let SJstripMat=new At({color:0xffd34d});
+  let SJdetail=(SJw,SJh,SJx,SJy,SJmat)=>{for(let SJzs of[-1,1]){
+    let SJpl=new he(new Ui(SJw,SJh),SJmat);
+    SJpl.position.set(SJx,SJy,SJzs*.054);SJpl.rotation.y=SJzs>0?0:Math.PI;
+    SJpl.frustumCulled=!1;n.mesh.add(SJpl)}};
+  SJdetail(.016,.68,0,.35,SJseamMat);            // vertical center seam
+  SJdetail(.17,.11,-.15,.52,SJwinMat);           // windows
+  SJdetail(.17,.11,.15,.52,SJwinMat);
+  SJdetail(.58,.028,0,.09,SJglowMat);            // orange accent stripe low
+  SJdetail(.58,.014,0,.655,SJstripMat);          // light strip near top
+  SJdetail(.05,.09,.075,.33,SJglowMat);          // keypad glow by the seam
+  SJdetail(.02,.3,-.045,.35,SJseamMat);          // handle grooves
+  SJdetail(.02,.3,.045,.35,SJseamMat)}
  if(n.frame)n.frame.traverse(SJo=>{SJo.frustumCulled=!1});
  for(let SJsgn of[-1,1]){
   let SJpx=n.wx+n.dx*1.5*SJsgn,SJpz=n.wz+n.dz*1.5*SJsgn;
@@ -3726,8 +3743,13 @@ for(let n of Te){let s=(n.cx+.5)*MA,r=(n.cy+.5)*MA,o=new bn(16764108,18,20,1.5);
   if(l==="pipe")g=n.y*MA+.92;
   if(l==="display-wall")g=n.y*MA+1.05;
   let p;
-  if(l==="table-display-planet"){p=i(l,f+.75,g-.75,m,3,.55);
-   i("table",f,g,0,1.6,0)}
+  if(l==="table-display-planet"){
+   // model origin is a corner: planet sits at local (-.25,.3,.25), base plate
+   // spans x[-.5,0] z[0,.5]. Offset origin so planet+base center on (f,g),
+   // base resting exactly on the pedestal table top (y=.4*1.6=.64)
+   let SJpo=.75,SJpc=Math.cos(m),SJps=Math.sin(m);
+   p=i(l,f+SJpo*SJpc-SJpo*SJps,g-SJpo*SJps-SJpo*SJpc,m,3,.64);
+   i("table",f,g,m,1.6,0)}
   else p=i(l,f,g,m,3,0);
   let SJsz=SJpropSize[l]||[.6,.6,0,0];
   let SJox=SJsz[2]*Math.cos(m)+SJsz[3]*Math.sin(m),SJoz=-SJsz[2]*Math.sin(m)+SJsz[3]*Math.cos(m);

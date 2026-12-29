@@ -49,3 +49,7 @@ Abra `index.html` em um navegador moderno (ele carrega `game.js`, que já traz T
 - Modelos 3D: **Space Station Kit**, de [Kenney](https://kenney.nl/assets/space-station-kit) (também em https://kenney-assets.itch.io/space-station-kit), licença **CC0 1.0 Universal** — uso pessoal, educacional e comercial permitido, sem atribuição obrigatória. Crédito dado com prazer.
 - Engine: [Three.js](https://threejs.org) (MIT).
 - Áudio: sintetizado em tempo real via WebAudio, nenhum arquivo externo.
+
+## Geometria e colisão
+
+As paredes são montadas por aresta entre piso e parede (sem vãos nos cantos), as portas ficam na linha da parede com batente, folha que preenche toda a abertura e encaixes curvos `wall-corner-round` do Kenney nos batentes e cantos das salas. Tubos e displays ficam encostados na parede. Móveis, contêineres, portas fechadas, paredes e restos de surrogates têm colisão — não dá mais para atravessar cadeiras, mesas, camas ou portas.

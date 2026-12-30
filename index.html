@@ -4,34 +4,34 @@
 <title>SPACE JANITOR</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;overflow:hidden;background:#050203;color:#e8d8d8;
+html,body{margin:0;height:100%;overflow:hidden;background:#0d1420;color:#c9d6e4;
  font-family:ui-monospace,Menlo,Consolas,monospace;touch-action:none}
 canvas{display:block}
 #hud{position:fixed;inset:0;pointer-events:none;z-index:5}
 #mission{position:absolute;top:12px;left:50%;transform:translateX(-50%);max-width:92vw;text-align:center;
- color:#ffd34d;text-shadow:0 1px 3px #000,0 0 10px #000;background:rgba(0,0,0,.55);padding:5px 12px;border-radius:6px;font-size:15px;letter-spacing:.04em}
-#progress{position:absolute;top:46px;left:50%;transform:translateX(-50%);font-size:12px;color:#e8b8b8;text-shadow:0 1px 3px #000;background:rgba(0,0,0,.45);padding:2px 8px;border-radius:4px}
+ color:#e8b45a;text-shadow:0 1px 3px #000,0 0 10px #000;background:rgba(10,16,26,.62);padding:5px 12px;border-radius:6px;font-size:15px;letter-spacing:.04em}
+#progress{position:absolute;top:46px;left:50%;transform:translateX(-50%);font-size:12px;color:#9fb4c9;text-shadow:0 1px 3px #000;background:rgba(0,0,0,.45);padding:2px 8px;border-radius:4px}
 #ship{position:absolute;left:50%;bottom:19vh;transform:translateX(-50%);width:min(680px,92vw);
- text-align:center;font-size:16px;line-height:1.45;color:#d6efff;text-shadow:0 1px 3px #000,0 0 10px #000;background:rgba(0,0,0,.68);padding:10px 16px;border-radius:8px;transition:opacity .6s}
-#ship b{color:#7fd0ff;letter-spacing:.2em}
+ text-align:center;font-size:16px;line-height:1.45;color:#d7e6f2;text-shadow:0 1px 3px #000,0 0 10px #000;background:rgba(0,0,0,.68);padding:10px 16px;border-radius:8px;transition:opacity .6s}
+#ship b{color:#6fc3d9;letter-spacing:.2em}
 #prompt{position:absolute;left:50%;bottom:13vh;transform:translateX(-50%);color:#fff;
  text-shadow:0 1px 3px #000;background:rgba(0,0,0,.6);padding:4px 10px;border-radius:5px;font-size:15px;text-align:center}
 #bars{position:absolute;left:16px;bottom:16px;width:min(260px,42vw)}
-.barlabel{font-size:11px;letter-spacing:.18em;color:#f0b8c8;text-shadow:0 1px 3px #000;margin-top:6px}
-.bar{height:12px;border:1px solid #a44;background:rgba(0,0,0,.55)}
+.barlabel{font-size:11px;letter-spacing:.18em;color:#a9bfd4;text-shadow:0 1px 3px #000;margin-top:6px}
+.bar{height:12px;border:1px solid #54677c;background:rgba(0,0,0,.55)}
 .bar>i{display:block;height:100%;transition:width .15s}
 #health{background:linear-gradient(90deg,#c00,#f44);width:100%}
-#stamina{background:#d8b34d;width:100%;height:100%}
+#stamina{background:#d9a84e;width:100%;height:100%}
 .bar.small{height:7px}
 #holdwrap{position:absolute;left:50%;bottom:10.5vh;transform:translateX(-50%);width:220px;height:8px;
- border:1px solid #aa8;background:rgba(0,0,0,.5)}
-#holdbar{height:100%;width:0;background:#ffd34d}
+ border:1px solid #54677c;background:rgba(0,0,0,.5)}
+#holdbar{height:100%;width:0;background:#e8b45a}
 #struggleWrap{position:absolute;left:50%;bottom:24vh;transform:translateX(-50%);width:260px;display:none;
  text-align:center;color:#f66;font-size:13px;letter-spacing:.2em}
 #struggleBar{height:12px;border:1px solid #f44;background:rgba(0,0,0,.6);margin-top:4px}
 #struggle{height:100%;width:0;background:#f33}
-#minimap{position:absolute;top:12px;right:12px;border:1px solid rgba(255,80,60,.5);border-radius:4px}
-#markerWrap{position:absolute;top:72px;left:50%;transform:translateX(-50%);text-align:center;color:#ffd34d;font-size:12px;text-shadow:0 1px 3px #000;background:rgba(0,0,0,.45);padding:2px 8px;border-radius:4px}
+#minimap{position:absolute;top:12px;right:12px;border:1px solid rgba(111,195,217,.45);border-radius:4px}
+#markerWrap{position:absolute;top:72px;left:50%;transform:translateX(-50%);text-align:center;color:#e8b45a;font-size:12px;text-shadow:0 1px 3px #000;background:rgba(0,0,0,.45);padding:2px 8px;border-radius:4px}
 #marker{display:inline-block;font-size:20px;transform-origin:50% 50%}
 #vignette{position:fixed;inset:0;pointer-events:none;z-index:4;opacity:0;
  background:radial-gradient(ellipse at center,transparent 42%,rgba(160,0,0,.85) 100%)}
@@ -41,18 +41,18 @@ canvas{display:block}
 #knob{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px;border-radius:50%;
  background:rgba(255,255,255,.22)}
 #interactBtn{position:absolute;right:24px;bottom:96px;width:104px;height:104px;border-radius:50%;
- border:1px solid rgba(255,211,77,.7);background:rgba(80,10,10,.45);color:#ffd34d;
+ border:1px solid rgba(232,180,90,.7);background:rgba(20,32,48,.55);color:#e8b45a;
  font:inherit;font-size:14px;letter-spacing:.08em;pointer-events:auto;display:none}
 @media(pointer:coarse){#joy,#interactBtn{display:block}#bars{bottom:auto;top:64px;left:12px}
  #ship{bottom:30vh;font-size:14px}#minimap{width:104px;height:76px}}
 #overlay{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;
- justify-content:center;text-align:center;background:radial-gradient(ellipse at center,#2a1418,#0a0507 75%);padding:24px}
-#overlayTitle{font-size:clamp(38px,9vw,76px);letter-spacing:.35em;color:#e33;text-shadow:0 0 26px #900;margin:0}
-#overlayText{max-width:620px;line-height:1.65;color:#d8c8c8}
-#startBtn{margin-top:22px;padding:14px 42px;background:#40060a;color:#ffd34d;border:1px solid #a33;
+ justify-content:center;text-align:center;background:radial-gradient(ellipse at center,#16222f,#0a1018 75%);padding:24px}
+#overlayTitle{font-size:clamp(38px,9vw,76px);letter-spacing:.35em;color:#d7e6f2;text-shadow:0 0 26px rgba(111,195,217,.55);margin:0}
+#overlayText{max-width:620px;line-height:1.65;color:#b8c9da}
+#startBtn{margin-top:22px;padding:14px 42px;background:#1b2a3a;color:#e8b45a;border:1px solid #54677c;
  font:inherit;font-size:17px;letter-spacing:.3em;cursor:pointer}
 #startBtn:disabled{opacity:.45}
-.controls{font-size:12px;color:#977;margin-top:18px;line-height:1.7}
+.controls{font-size:12px;color:#7d93ab;margin-top:18px;line-height:1.7}
 </style></head><body>
 <div id="vignette"></div>
 <div id="hud">
@@ -80,9 +80,9 @@ canvas{display:block}
  Cumpra as tarefas. Se algo parecer errado, reporte.<br>
  Se encontrar um corpo prateado no chão, examine. Pode ser um colega.</p>
  <button id="startBtn" disabled>CARREGANDO…</button>
- <div class="controls">Desktop: W/S andar · A/D mover lateralmente · mouse olhar · E interagir/examinar restos/resistir · Shift correr · M som · ESC soltar mouse<br>
+ <div class="controls">Desktop: W/S andar · A/D mover lateralmente · mouse olhar · E interagir/terminal/examinar restos/resistir · Shift correr · M som · ESC soltar mouse<br>
  Mobile/gamepad: joystick ↑↓ andar, ←→ virar + arrastar para olhar + botão INTERAGIR/RESISTIR<br>
- <span style="color:#665">Modelos: Kenney Space Station Kit (CC0)</span></div>
+ <span style="color:#5a6b80">Modelos: Kenney Space Station Kit (CC0)</span></div>
 </div>
-<script src="game.js?v=spacejanitor-doorread1"></script>
+<script src="game.js?v=spacejanitor-palette-map1"></script>
 </body></html>
